@@ -1,8 +1,6 @@
-# claude-software-development-framework
+# 術語表
 
-使用 agents 開發軟體的工作流程與其產出的產品。
-
-## Language
+只放領域用詞。用詞以此為準。
 
 **Spec**:
 一個可獨立驗證的功能規格,含目標、範圍、驗收條件(AC)、依賴與待決事項。
