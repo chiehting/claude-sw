@@ -12,7 +12,7 @@ root=$(cd "$start" 2>/dev/null && git worktree list --porcelain | awk '/^worktre
 agent_cwd=$(echo "$input" | sed -n 's/.*"cwd": *"\([^"]*\)".*/\1/p' | head -n 1)
 if grep -q '^狀態:未初始化' docs/STACK.md 2>/dev/null; then exit 0; fi
 
-# 測試目錄:STACK.md 的固定格式「- 測試目錄: <path>」。
+# 測試目錄:STACK.md 的固定格式「- 測試目錄: <path>」,多個 path 以空白分隔。
 testdir=$(sed -n 's/^- 測試目錄:[[:space:]]*//p' docs/STACK.md 2>/dev/null | head -n 1 | tr -d '`')
 if [ -z "$testdir" ]; then
   echo "test-freeze: STACK.md 沒有「- 測試目錄:」,未檢查凍結就放行。" >&2
@@ -45,7 +45,8 @@ while read -r wt br; do
     echo "test-freeze: [$wt] 找不到 SHA $sha,未檢查凍結就放行。" >&2
     continue
   fi
-  if ! out=$(cd "$wt" && git diff --stat "$sha" -- "$testdir" 2>&1) || [ -n "$out" ]; then
+  # shellcheck disable=SC2086  # 刻意不加引號:testdir 是以空白分隔的多個 pathspec(path 不可含空白)
+  if ! out=$(cd "$wt" && git diff --stat "$sha" -- $testdir 2>&1) || [ -n "$out" ]; then
     fail+="[$wt]"$'\n'"$out"$'\n'
   fi
 done < <(git worktree list --porcelain | awk '
